@@ -1,0 +1,160 @@
+// Carga inicial. Después los datos se cambian desde el panel (/admin), no acá.
+const HORARIO = 'Lunes a sábados de 8 a 13 y de 18:30 a 21:30. Domingos y feriados de 8 a 12:45';
+const SUCURSALES = [
+  { id: 'rivadavia', nombre: 'Rivadavia', direccion: 'Rivadavia 1246, casi Colón', ciudad: 'Santiago del Estero', vende: 'Carnicería y combos',
+    horario: HORARIO, whatsapp: '5493856279283', lat: -27.7896, lng: -64.2708, radioKm: null, envio: null },
+  { id: 'colon', nombre: 'Colón', direccion: 'Colón 604, esq. Antonino Álvarez', ciudad: 'Santiago del Estero', vende: 'Carnicería y combos',
+    horario: HORARIO, whatsapp: '5493856279283', lat: -27.7947, lng: -64.2659, radioKm: null, envio: null },
+  { id: 'alsina', nombre: 'Alsina', direccion: 'Alsina 186', ciudad: 'Santiago del Estero', vende: 'Solo combos y congelados',
+    horario: HORARIO, whatsapp: '5493856279283', lat: -27.8065, lng: -64.2729, radioKm: null, envio: null, sinCategorias: ['carne'] },
+];
+
+const CATEGORIAS = [
+  { id: 'combos', nombre: 'Combos' },
+  { id: 'carne', nombre: 'Carnicería' },
+  { id: 'cajas', nombre: 'Cajas de hamburguesas' },
+  { id: 'milanesas', nombre: 'Milanesas' },
+  { id: 'papas', nombre: 'Papas' },
+  { id: 'pollo', nombre: 'Congelados de pollo' },
+  { id: 'merluza', nombre: 'Merluza' },
+  { id: 'otros', nombre: 'Otros congelados' },
+  { id: 'pizzas', nombre: 'Pizzas prelistas' },
+  { id: 'ensaladas', nombre: 'Ensaladas' },
+  { id: 'aderezos', nombre: 'Aderezos y más' },
+  { id: 'snacks', nombre: 'Snacks' },
+];
+
+// precio:   número sin puntos. null = "Precio a confirmar" (se puede pedir igual y no suma al total)
+// por:      'kg' se suma de a medio kilo. Si no lo ponés, se vende por unidad
+// aclarar:  opcional. Pregunta que el cliente tiene que contestar antes de pedir
+// dibujo:   opcional: hamburguesa, choripan, taco, papas, bife, costillar, pollo, chorizo, milanesa
+// foto:     opcional. Ej: foto: 'fotos/asado.jpg' (reemplaza al dibujo)
+// recortada: opcional. true si la foto tiene el fondo recortado: se muestra entera, sin cortar bordes
+// sinStock: opcional. Sucursales donde NO hay. Ej: sinStock: ['colon']
+const PRODUCTOS = [
+  { cat: 'combos', nombre: 'Combo Burger Clásica x 12', detalle: '12 hamburguesas de 100 g, 12 panes con sésamo y mayonesa 250 g', precio: 17200, dibujo: 'hamburguesa' },
+  { cat: 'combos', nombre: 'Combo Burger Clásica x 24 con 3 aderezos', detalle: '24 hamburguesas de 100 g, 24 panes con sésamo, mayonesa, ketchup y mostaza de 250 g', precio: 33700, dibujo: 'hamburguesa' },
+  { cat: 'combos', nombre: 'Combo Burger Clásica x 24 con 2 aderezos', detalle: '24 hamburguesas de 100 g, 24 panes con sésamo y 2 aderezos a elección', precio: 32700, dibujo: 'hamburguesa', aclarar: '¿Qué 2 aderezos querés?' },
+  { cat: 'combos', nombre: 'Combo Burger Clásica x 6', detalle: '6 hamburguesas de 100 g y 6 panes con sésamo', precio: 8400, dibujo: 'hamburguesa' },
+  { cat: 'combos', nombre: 'Combo Burger Clásica x 6 pan especial', detalle: '6 hamburguesas de 100 g y 6 panes parmesano o campo', precio: 9100, dibujo: 'hamburguesa', aclarar: '¿Pan parmesano o de campo?' },
+  { cat: 'combos', nombre: 'Combo Choripán x 24 mixto', detalle: '12 chorizos italianos, 12 criollos, 24 panes, mayonesa 250 g y chimichurri 190 g', precio: 32700, dibujo: 'choripan' },
+  { cat: 'combos', nombre: 'Combo Choripán x 24 italiano', detalle: '24 chorizos italianos, 24 panes, mayonesa 250 g y chimichurri 190 g', precio: 32700, dibujo: 'choripan' },
+  { cat: 'combos', nombre: 'Combo Choripán x 24 criollo', detalle: '24 chorizos criollos, 24 panes, mayonesa 250 g y chimichurri 190 g', precio: 32700, dibujo: 'choripan' },
+  { cat: 'combos', nombre: 'Combo Choripán x 12 italiano', detalle: '12 chorizos italianos, 12 panes y mayonesa 250 g', precio: 16900, dibujo: 'choripan' },
+  { cat: 'combos', nombre: 'Combo Choripán x 12 criollo', detalle: '12 chorizos criollos, 12 panes y mayonesa 250 g', precio: 16900, dibujo: 'choripan' },
+  { cat: 'combos', nombre: 'Combo Burger Casera x 12 pan de campo', detalle: '12 hamburguesas caseras de 120 g, 12 panes de campo y mayonesa 250 g', precio: 20700, dibujo: 'hamburguesa' },
+  { cat: 'combos', nombre: 'Combo Burger Casera x 12 pan parmesano', detalle: '12 hamburguesas caseras de 120 g, 12 panes con parmesano y mayonesa 250 g', precio: 21000, dibujo: 'hamburguesa' },
+  { cat: 'combos', nombre: 'Combo Burger Mini x 60', detalle: '60 mini hamburguesas, 60 panes, mayonesa, ketchup y mostaza de 250 g', precio: 40500, dibujo: 'hamburguesa', aclarar: '¿Panes clásicos, surtidos o de campo?' },
+  { cat: 'combos', nombre: 'Combo Burger Mini x 60 pan parmesano', detalle: '60 mini hamburguesas, 60 panes con parmesano, mayonesa, ketchup y mostaza de 250 g', precio: 41500, dibujo: 'hamburguesa' },
+  { cat: 'combos', nombre: 'Combo Bondiolita x 60', detalle: '2,5 kg de bondiola, bandeja de verduras, 60 mini panes, mayonesa, ketchup y mostaza de 250 g', precio: 40500, dibujo: 'hamburguesa' },
+  { cat: 'combos', nombre: 'Combo Cuadril', detalle: 'Promo Fiestas: 1 colita de cuadril, 20 panes especiales, bandeja de verduras y mayonesa 250 g', precio: 32500, dibujo: 'bife' },
+  { cat: 'combos', nombre: 'Combo Superpancho x 12 pan parmesano', detalle: '12 salchichas largas, 12 panes con parmesano y mayonesa 250 g', precio: 13300, dibujo: 'choripan' },
+  { cat: 'combos', nombre: 'Combo Superpancho x 6 pan parmesano', detalle: '12 salchichas, 6 panes con parmesano y mayonesa 125 g', precio: 7500, dibujo: 'choripan' },
+  { cat: 'combos', nombre: 'Combo Tacos de carne vacuna', detalle: '12 tortillas, 600 g de carne, bandeja de verduras y mayonesa 250 g', precio: 22000, dibujo: 'taco' },
+  { cat: 'combos', nombre: 'Combo Tacos de cerdo', detalle: '12 tortillas, 800 g de cerdo, bandeja de verduras y mayonesa 250 g', precio: 19000, dibujo: 'taco' },
+  { cat: 'combos', nombre: 'Picada Chill', detalle: 'Papas bastón 350 g, noisette, smile, bocaditos de papa y queso, nuggets, patitas, dinos y milanesas de pollo 200 g de cada uno, bastones de muzzarella 400 g', precio: 18200, dibujo: 'papas' },
+
+  // Precios de las historias de Instagram del 23/12/2026. Son ofertas: actualizalos cuando terminen.
+  { cat: 'carne', nombre: 'Costilla', detalle: 'Oferta aniversario', precio: 12500, por: 'kg', foto: 'fotos/costilla.webp', recortada: true },
+  { cat: 'carne', nombre: 'Bocado de lomo', detalle: 'Oferta aniversario', precio: 11900, por: 'kg', foto: 'fotos/bocado.webp', recortada: true },
+  { cat: 'carne', nombre: 'Bocado de paleta', detalle: 'Oferta aniversario', precio: 11900, por: 'kg', foto: 'fotos/bocado.webp', recortada: true },
+  { cat: 'carne', nombre: 'Kepery', detalle: 'Oferta aniversario', precio: 12900, por: 'kg', foto: 'fotos/kepery.webp', recortada: true },
+  { cat: 'carne', nombre: 'Cuadrada', detalle: 'Oferta aniversario', precio: 13990, por: 'kg', foto: 'fotos/cuadrada.webp', recortada: true },
+  { cat: 'carne', nombre: 'Pala', detalle: 'Oferta aniversario', precio: 11900, por: 'kg', foto: 'fotos/pala.webp', recortada: true },
+  { cat: 'carne', nombre: 'Paleta', detalle: 'Oferta aniversario', precio: 13700, por: 'kg', foto: 'fotos/paleta.webp', recortada: true },
+  { cat: 'carne', nombre: 'Bola de lomo', detalle: 'Oferta aniversario', precio: 13990, por: 'kg', foto: 'fotos/bola-de-lomo.webp', recortada: true },
+  { cat: 'carne', nombre: 'Cuadril', detalle: 'Oferta aniversario', precio: 15290, por: 'kg', foto: 'fotos/cuadril.webp', recortada: true },
+  { cat: 'carne', nombre: 'Costeleta de cerdo', detalle: 'Oferta aniversario', precio: 6900, por: 'kg', foto: 'fotos/costeleta-cerdo.webp', recortada: true },
+  { cat: 'carne', nombre: 'Peceto', detalle: 'Imperdibles de las Fiestas', precio: 18690, por: 'kg', foto: 'fotos/peceto.webp', recortada: true },
+  { cat: 'carne', nombre: 'Colita de cuadril', detalle: 'Imperdibles de las Fiestas', precio: 14990, por: 'kg', foto: 'fotos/colita-de-cuadril.webp', recortada: true },
+  { cat: 'carne', nombre: 'Matambre', detalle: 'Imperdibles de las Fiestas', precio: 14680, por: 'kg', foto: 'fotos/matambre.webp', recortada: true },
+  { cat: 'carne', nombre: 'Picaña', detalle: 'Imperdibles de las Fiestas', precio: 15990, por: 'kg', foto: 'fotos/picana.webp', recortada: true },
+  { cat: 'carne', nombre: 'Lengua', detalle: 'Imperdibles de las Fiestas', precio: 7900, por: 'kg', foto: 'fotos/lengua.webp', recortada: true },
+
+  { cat: 'cajas', nombre: 'Hamburguesas clásicas x 6', detalle: 'Solo hamburguesas', precio: 7100 },
+  { cat: 'cajas', nombre: 'Hamburguesas clásicas x 12', detalle: 'Solo hamburguesas', precio: 12350 },
+  { cat: 'cajas', nombre: 'Hamburguesas clásicas x 24', detalle: 'Solo hamburguesas', precio: 24450 },
+  { cat: 'cajas', nombre: 'Hamburguesas caseras x 12', detalle: 'Solo hamburguesas', precio: 16250 },
+  { cat: 'cajas', nombre: 'Hamburguesas clásicas mini x 60', detalle: 'Solo hamburguesas', precio: 33100 },
+
+  { cat: 'milanesas', nombre: 'Milanesa de carne', detalle: '1 kg', precio: 11000 },
+  { cat: 'milanesas', nombre: 'Milanesa de pollo', detalle: '1 kg', precio: 7200 },
+  { cat: 'milanesas', nombre: 'Milanesa de soja', detalle: '1 kg', precio: 4200 },
+  { cat: 'milanesas', nombre: 'Milanesa de soja rellena', detalle: 'Jamón y queso, 1 kg', precio: 5600 },
+
+  { cat: 'papas', nombre: 'Papas bastón', detalle: '1 kg', precio: 5900 },
+  { cat: 'papas', nombre: 'Papas crinkle', detalle: '1 kg', precio: 5900 },
+  { cat: 'papas', nombre: 'Papas noisette', detalle: '1 kg', precio: 9000 },
+  { cat: 'papas', nombre: 'Papas smile', detalle: '1 kg', precio: 9000 },
+  { cat: 'papas', nombre: 'Bocaditos de papa y queso', detalle: '1 kg', precio: 8800 },
+  { cat: 'papas', nombre: 'Bocaditos de papa y espinaca', detalle: '1 kg', precio: 8800 },
+
+  { cat: 'pollo', nombre: 'Patitas de pollo', detalle: '1 kg', precio: 8900 },
+  { cat: 'pollo', nombre: 'Patitas de pollo, jamón y queso', detalle: '1 kg', precio: 9800 },
+  { cat: 'pollo', nombre: 'Medallón de pollo', detalle: '1 kg', precio: 8700 },
+  { cat: 'pollo', nombre: 'Medallón de pollo, jamón y queso', detalle: '1 kg', precio: 9800 },
+  { cat: 'pollo', nombre: 'Medallón de pollo y espinaca', detalle: '1 kg', precio: 9800 },
+  { cat: 'pollo', nombre: 'Dinos de pollo', detalle: '1 kg', precio: 9200 },
+  { cat: 'pollo', nombre: 'Nuggets de pollo', detalle: '1 kg', precio: 10800 },
+  { cat: 'pollo', nombre: 'Nuggets de pollo gigantes', detalle: '1 kg', precio: 12100 },
+  { cat: 'pollo', nombre: 'Tiritas de pollo', detalle: '1/2 kg', precio: 7200 },
+
+  { cat: 'merluza', nombre: 'Filet de merluza natural', detalle: '1/2 kg', precio: 5600 },
+  { cat: 'merluza', nombre: 'Merluza rebozada finas hierbas', detalle: '1 kg', precio: 13000 },
+  { cat: 'merluza', nombre: 'Merluza a la romana', detalle: '1 kg', precio: 13000 },
+  { cat: 'merluza', nombre: 'Medallón de merluza', detalle: '1 kg', precio: 7300 },
+  { cat: 'merluza', nombre: 'Medallón de merluza con hierbas', detalle: '1 kg', precio: 7300 },
+  { cat: 'merluza', nombre: 'Medallón de merluza, jamón y queso', detalle: '1 kg', precio: 8000 },
+  { cat: 'merluza', nombre: 'Medallón de merluza y espinaca', detalle: '1 kg', precio: 8000 },
+  { cat: 'merluza', nombre: 'Bastones de merluza', detalle: '1 kg', precio: 7700 },
+
+  { cat: 'otros', nombre: 'Rabas', detalle: '1/2 kg', precio: 15400 },
+  { cat: 'otros', nombre: 'Aros de cebolla', detalle: '1/2 kg', precio: 6500 },
+  { cat: 'otros', nombre: 'Bastones de muzzarella', detalle: '1/2 kg', precio: 9400 },
+  { cat: 'otros', nombre: 'Hamburguesa de pollo', detalle: '1 kg', precio: 7000 },
+  { cat: 'otros', nombre: 'Hamburguesa de cerdo', detalle: '1 kg', precio: 6000 },
+  { cat: 'otros', nombre: 'Hamburguesa de cerdo con verdeo', detalle: '1 kg', precio: 6100 },
+
+  { cat: 'pizzas', nombre: 'Pizza muzzarella', detalle: 'Lista para hornear', precio: 8000 },
+  { cat: 'pizzas', nombre: 'Pizza fugazzeta', detalle: 'Lista para hornear', precio: 8000 },
+  { cat: 'pizzas', nombre: 'Pizza calabresa', detalle: 'Lista para hornear', precio: 8300 },
+  { cat: 'pizzas', nombre: 'Pizza especial', detalle: 'Lista para hornear', precio: 8300 },
+
+  { cat: 'ensaladas', nombre: 'Ensaladas variadas', detalle: 'Consultar disponibilidad', precio: 4000 },
+  { cat: 'ensaladas', nombre: 'Ensalada de pollo', detalle: 'Consultar disponibilidad', precio: 6000 },
+
+  { cat: 'aderezos', nombre: 'Cheddar en salsa', detalle: '', precio: 5800 },
+  { cat: 'aderezos', nombre: 'Cheddar en fetas Tonadita', detalle: '8 fetas', precio: 3200 },
+  { cat: 'aderezos', nombre: 'Cheddar en fetas Adler', detalle: '8 fetas', precio: 4100 },
+  { cat: 'aderezos', nombre: 'Panceta ahumada', detalle: '100 g', precio: 3400 },
+  { cat: 'aderezos', nombre: 'Ketchup Natura', detalle: '250 g', precio: 1800 },
+  { cat: 'aderezos', nombre: 'Mostaza Natura', detalle: '250 g', precio: 1200 },
+  { cat: 'aderezos', nombre: 'Barbacoa Natura', detalle: '250 g', precio: 1600 },
+  { cat: 'aderezos', nombre: 'Mayonesa', detalle: '125 g', precio: 1000 },
+
+  { cat: 'snacks', nombre: 'Papas pay Quento', detalle: '110 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas clásicas Quento 92 g', detalle: '', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas clásicas Quento 300 g', detalle: '', precio: 5800 },
+  { cat: 'snacks', nombre: 'Papas clásicas Quento 475 g', detalle: '', precio: 9000 },
+  { cat: 'snacks', nombre: 'Papas clásicas Tafí', detalle: '310 g', precio: null, sinStock: ['rivadavia', 'colon', 'alsina'] },
+  { cat: 'snacks', nombre: 'Papas queso crema y ciboulette Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas ketchup Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas cheddar Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas salame Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas asado criollo Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas jamón serrano Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Papas mostaza Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Nachos Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Mega queso Quento', detalle: '82 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Conos sabor queso Quento', detalle: '80 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Quentitos sabor cheddar', detalle: '75 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Batatas Quento', detalle: '70 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Batatas crema de roquefort Quento', detalle: '70 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Batatas mostaza y miel Quento', detalle: '70 g', precio: 2600 },
+  { cat: 'snacks', nombre: 'Palitos de maíz sabor queso', detalle: '400 g', precio: 3600 },
+  { cat: 'snacks', nombre: 'Maní grande sin piel', detalle: '800 g', precio: 4000 },
+  { cat: 'snacks', nombre: 'Maní grande saborizado', detalle: '800 g', precio: 4500 },
+  { cat: 'snacks', nombre: 'Maní salado grande', detalle: '', precio: 4500 },
+];
+
+module.exports = { SUCURSALES, CATEGORIAS, PRODUCTOS };

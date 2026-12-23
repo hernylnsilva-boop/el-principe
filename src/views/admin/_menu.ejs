@@ -1,0 +1,11 @@
+<%- include("../partials/head", { panel: true }) %>
+<body class="panel">
+<header class="top">
+  <a class="marca" href="/admin"><img src="/img/marca/logo.webp" alt="" width="52" height="52"><span>Panel</span></a>
+  <form action="/admin/salir" method="POST"><button class="linkBtn">Salir</button></form>
+</header>
+<nav class="cats" aria-label="Panel">
+  <% for (const [url, txt] of [["/admin", "Pedidos"], ["/admin/productos", "Productos"], ["/admin/sucursales", "Sucursales"]]) { %><a href="<%= url %>" class="<%= txt === seccion ? "on" : "" %>"><%= txt %></a><% } %>
+  <a href="/" target="_blank">Ver la tienda</a>
+</nav>
+<main class="cuerpo">

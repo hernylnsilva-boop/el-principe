@@ -1,0 +1,7 @@
+<body>
+<header class="top">
+  <a class="marca" href="/"><img src="/img/marca/logo.webp" alt="" width="52" height="52"><span>El Príncipe</span></a>
+  <% if (sucursal) { %><a class="cambiar" href="/"><%= sucursal.nombre %>: cambiar</a><% } %>
+</header>
+<% if (modoPrueba) { %><p class="ejemplo">Página en prueba: los pedidos todavía no llegan al local.</p><% } %>
+<main>

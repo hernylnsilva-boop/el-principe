@@ -1,0 +1,35 @@
+{
+  "name": "el-principe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pedidos online de Carnes El Príncipe",
+  "main": "src/app.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "db:instalar": "node database/instalar.js",
+    "admin": "node database/admin.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-session-sequelize": "^8.0.6",
+    "dotenv": "^17.4.2",
+    "ejs": "^3.1.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.1",
+    "leaflet": "^1.9.4",
+    "method-override": "^3.0.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0",
+    "sequelize": "^6.37.8"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

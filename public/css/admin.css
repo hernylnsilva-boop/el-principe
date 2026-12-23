@@ -1,0 +1,39 @@
+.panel h1 { font-size: 32px; margin-bottom: 16px; }
+.panel .cuerpo { padding-bottom: 60px; }
+.angosto { max-width: 560px; margin-inline: auto; }
+.linkBtn { background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding: 0 8px; }
+.ancho { width: 100%; margin-top: 8px; }
+.titulo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.filtros { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 20px; }
+.filtros .campo { margin: 0; }
+.lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.ped { border: 1px solid var(--linea); border-radius: 14px; padding: 16px; }
+.ped.nuevo { background: var(--rosa); border-color: var(--rosa2); }
+.ped.entregado, .ped.cancelado { color: var(--gris); }
+.ped h2 { font-size: 21px; margin: 0 0 4px; }
+.pedCab span { font-size: 15px; }
+.ped ul { padding: 0; margin: 12px 0; list-style: none; }
+.ped li { padding: 5px 0; border-top: 1px solid var(--rosa2); }
+.ped li span { float: right; }
+.ped li em { font-style: normal; font-weight: 500; }
+.pedTotal { font-size: 20px; font-weight: 700; }
+.pedTotal small { font-size: 15px; font-weight: 400; }
+.enLinea { display: flex; gap: 8px; margin-top: 12px; }
+.enLinea select { flex: 1; min-height: 48px; border: 1.5px solid #b98f8c; border-radius: 10px; padding: 0 10px; background: #fff; font-size: 16px; color: var(--tinta); }
+.nuevo .sec { background: #fff; }
+.grupo h2 { margin-bottom: 4px; }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.fila a { font-weight: 500; display: inline-block; padding: 4px 0; }
+.fila small { display: block; color: var(--gris); font-size: 14px; }
+.fila.oculto a { color: var(--gris); }
+.precioCampo { flex: none; white-space: nowrap; }
+.precioCampo input { width: 118px; min-height: 44px; text-align: right; border: 1.5px solid #b98f8c; border-radius: 10px; padding: 0 10px; font-size: 16px; }
+.buscar { margin-top: 14px; }
+.tildes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
+.tildes legend { margin-bottom: 0; }
+.tildes label { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.tildes input { width: 20px; height: 20px; accent-color: var(--rojo); }
+.previa { display: block; max-width: 160px; max-height: 120px; margin: 6px 0; border-radius: 10px; }
+.borrar { margin-top: 24px; text-align: center; }
+.peligro { color: var(--rojo); }
+@media (max-width: 600px) { .filtros { grid-template-columns: 1fr 1fr; } .filtros .sec { grid-column: 1 / -1; } }

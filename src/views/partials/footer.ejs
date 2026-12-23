@@ -1,0 +1,7 @@
+</main>
+<div class="aviso" id="aviso" role="status"<%- aviso ? "" : " hidden" %>><%= aviso %></div>
+<% if (conMapa) { %><script src="/vendor/leaflet/leaflet.js"></script><% } %>
+<script src="/js/base.js?v=<%= v %>"></script>
+<% for (const s of locals.scripts || []) { %><script src="/js/<%= s %>.js?v=<%= v %>"></script><% } %>
+</body>
+</html>

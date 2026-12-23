@@ -1,0 +1,27 @@
+<%- include("_menu", { seccion: "Pedidos" }) %>
+<h1>Pedidos</h1>
+<form class="filtros" action="/admin">
+  <div class="campo"><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option><% for (const [k, t] of Object.entries(estados)) { %><option value="<%= k %>"<%- k === estado ? " selected" : "" %>><%= t %></option><% } %></select></div>
+  <div class="campo"><label for="sucursal">Sucursal</label><select id="sucursal" name="sucursal"><option value="">Todas</option><% for (const s of sucursales) { %><option value="<%= s.id %>"<%- s.id === sucursalId ? " selected" : "" %>><%= s.nombre %></option><% } %></select></div>
+  <button class="sec">Filtrar</button>
+</form>
+<% if (!pedidos.length) { %><p>No hay pedidos para mostrar.</p><% } %>
+<div class="lista">
+<% for (const p of pedidos) { %>
+  <article class="ped <%= p.estado %>">
+    <div class="pedCab"><h2>#<%= p.id %> · <%= p.nombre %></h2><span><%= fecha(p.creadoEn) %> · <%= p.sucursal.nombre %></span></div>
+    <ul><% for (const i of p.items) { %><li><b><%= cantidadItem(i) %></b> <%= i.nombre %> <span><%= importeItem(i) %></span><% if (i.aclaracion) { %><br><em><%= i.aclaracion %></em><% } %></li><% } %></ul>
+    <p class="pedTotal"><%= total(p) %> <small><%= p.pago %></small></p>
+    <p><% if (p.modo === "envio") { %>Envío a <%= [p.direccion, p.piso, p.localidad].filter(Boolean).join(", ") %><% if (p.indicaciones) { %> (<%= p.indicaciones %>)<% } %><% if (mapa(p)) { %>. <a href="<%= mapa(p) %>" target="_blank" rel="noopener">Ver en el mapa</a><% } %><% } else { %>Retira en el local<% } %></p>
+    <p>Teléfono: <a href="tel:<%= p.telefono.replace(/[^\d+]/g, "") %>"><%= p.telefono %></a></p>
+    <% if (p.notas) { %><p>Aclaraciones: <%= p.notas %></p><% } %>
+    <form class="enLinea" action="/admin/pedidos/<%= p.id %>/estado?_method=PATCH" method="POST">
+      <input type="hidden" name="filtroEstado" value="<%= estado %>"><input type="hidden" name="filtroSucursal" value="<%= sucursalId %>">
+      <label class="sr" for="e<%= p.id %>">Estado del pedido <%= p.id %></label>
+      <select id="e<%= p.id %>" name="estado"><% for (const [k, t] of Object.entries(estados)) { %><option value="<%= k %>"<%- k === p.estado ? " selected" : "" %>><%= t %></option><% } %></select>
+      <button class="sec">Cambiar</button>
+    </form>
+  </article>
+<% } %>
+</div>
+<%- include("../partials/footer") %>

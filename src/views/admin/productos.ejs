@@ -1,0 +1,17 @@
+<%- include("_menu", { seccion: "Productos" }) %>
+<div class="titulo"><h1>Productos</h1><a class="pri" href="/admin/productos/nuevo">Agregar producto</a></div>
+<p class="nota">El precio se guarda solo al salir del campo. Vacío significa "Precio a confirmar".</p>
+<div class="campo buscar"><label class="sr" for="buscar">Buscar producto</label><input id="buscar" type="search" placeholder="Buscar producto…" autocomplete="off"></div>
+<% for (const c of categorias) { %>
+<section class="grupo"><h2><%= c.nombre %></h2>
+  <% if (!c.productos.length) { %><p>Sin productos.</p><% } %>
+  <% for (const p of c.productos) { %>
+  <div class="fila<%= p.activo ? "" : " oculto" %>">
+    <div><a href="/admin/productos/<%= p.id %>/editar"><%= p.nombre %></a>
+      <small><%= p.activo ? "" : "Oculto. " %><%= !p.sinStock.length ? "" : p.sinStock.length === sucursales.length ? "Sin stock en ninguna sucursal" : `Sin stock en ${p.sinStock.map((s) => s.nombre).join(", ")}` %></small></div>
+    <label class="precioCampo"><span class="sr">Precio de <%= p.nombre %></span>$ <input inputmode="numeric" data-precio="<%= p.id %>" value="<%= p.precio ?? "" %>" placeholder="A confirmar"></label>
+  </div>
+  <% } %>
+</section>
+<% } %>
+<%- include("../partials/footer", { scripts: ["admin-productos"] }) %>

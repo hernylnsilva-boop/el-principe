@@ -1,0 +1,27 @@
+<%- include("_menu", { seccion: "Productos" }) %>
+<div class="angosto">
+<h1><%= titulo %></h1>
+<% if (error) { %><p class="err" role="alert"><%= error %></p><% } %>
+<form action="/admin/productos<%= producto.id ? `/${producto.id}?_method=PUT` : "" %>" method="POST" enctype="multipart/form-data">
+  <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" maxlength="140" required value="<%= producto.nombre || "" %>"></div>
+  <div class="campo"><label for="detalle">Qué incluye <i>(opcional)</i></label><textarea id="detalle" name="detalle" rows="2" maxlength="300"><%= producto.detalle || "" %></textarea></div>
+  <div class="par">
+    <div class="campo"><label for="precio">Precio en pesos</label><input id="precio" name="precio" inputmode="numeric" placeholder="Vacío = a confirmar" value="<%= producto.precio ?? "" %>"></div>
+    <div class="campo"><label for="unidad">Se vende</label><select id="unidad" name="unidad"><option value="unidad">Por unidad</option><option value="kg"<%- producto.unidad === "kg" ? " selected" : "" %>>Por kilo</option></select></div>
+  </div>
+  <div class="campo"><label for="categoriaId">Categoría</label><select id="categoriaId" name="categoriaId"><% for (const c of categorias) { %><option value="<%= c.id %>"<%- c.id === producto.categoriaId ? " selected" : "" %>><%= c.nombre %></option><% } %></select></div>
+  <div class="campo"><label for="pregunta">Pregunta para el cliente <i>(opcional)</i></label><input id="pregunta" name="pregunta" maxlength="160" placeholder="¿Qué 2 aderezos querés?" value="<%= producto.pregunta || "" %>"></div>
+  <div class="campo"><label for="foto">Foto <i>(JPG, PNG o WebP, hasta 5 MB)</i></label>
+    <% if (producto.foto) { %><img class="previa" src="/img/productos/<%= producto.foto %>" alt="Foto actual"><% } %>
+    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+  <div class="campo"><label for="dibujo">Dibujo si no hay foto</label><select id="dibujo" name="dibujo"><option value="">Ninguno</option><% for (const d of dibujos) { %><option<%- d === producto.dibujo ? " selected" : "" %>><%= d %></option><% } %></select></div>
+  <fieldset class="tildes"><legend>Sin stock en</legend><% for (const s of sucursales) { %><label><input type="checkbox" name="sinStock" value="<%= s.id %>"<%- sinStock.includes(s.id) ? " checked" : "" %>> <%= s.nombre %></label><% } %></fieldset>
+  <fieldset class="tildes"><label><input type="checkbox" name="porMonto" value="1"<%- producto.porMonto ? " checked" : "" %>> Se puede pedir por monto (por ejemplo, $ 15.000)</label></fieldset>
+  <fieldset class="tildes"><label><input type="checkbox" name="activo" value="1"<%- producto.activo ? " checked" : "" %>> Mostrar en la tienda</label></fieldset>
+  <button class="pri ancho">Guardar</button>
+</form>
+<% if (producto.id) { %>
+<form class="borrar" action="/admin/productos/<%= producto.id %>?_method=DELETE" method="POST" data-confirmar="¿Eliminar este producto? No se puede deshacer."><button class="linkBtn peligro">Eliminar producto</button></form>
+<% } %>
+</div>
+<%- include("../partials/footer", { scripts: ["admin-productos"] }) %>

@@ -1,0 +1,32 @@
+<%- include("partials/head") %><%- include("partials/header") %>
+<% const normal = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); %>
+<nav class="cats" id="cats" aria-label="Categorías">
+  <% categorias.forEach((c, i) => { %><a href="#<%= c.slug %>" class="<%= i ? "" : "on" %>"><%= c.nombre %></a><% }) %>
+</nav>
+<div class="cuerpo">
+  <h1 class="sr">Productos en <%= sucursal.nombre %></h1>
+  <div class="campo buscar"><label class="sr" for="buscar">Buscar producto</label><input id="buscar" type="search" placeholder="Buscar: choripán, papas, milanesa…" enterkeyhint="search" autocomplete="off"></div>
+  <div id="lista">
+    <% for (const c of categorias) { if (!c.productos.length) continue;
+       // Se ven 4 por categoría; el resto con "Mostrar más". Lo que ya está en el pedido se ve siempre.
+       const extras = c.productos.length > 5 ? c.productos.slice(4).filter((p) => !cantidades[p.id]) : []; %>
+    <section id="<%= c.slug %>"><h2><%= c.nombre %></h2><div class="grid">
+      <% for (const p of c.productos) { const imagen = p.foto || dibujos[p.dibujo]; %>
+      <article class="prod<%= c.slug === "combos" ? " promo" : "" %><%= imagen ? "" : " simple" %><%= p.hay ? "" : " agotado" %><%= extras.includes(p) ? " extra" : "" %>" data-texto="<%= normal(`${p.nombre} ${p.detalle}`) %>">
+        <% if (p.foto) { %><div class="img"><img src="/img/productos/<%= p.foto %>" class="<%= p.fotoRecortada ? "recortada" : "" %>" alt="" loading="lazy"></div>
+        <% } else if (imagen) { %><div class="img"><%- imagen %></div><% } %>
+        <div class="txt"><h3><%= p.nombre.replace(/ x (\d+)/, " x\u00a0$1") %></h3><p><%= p.detalle %></p></div>
+        <div class="pie">
+          <span class="precio"><% if (p.precio != null) { %><%= plata(p.precio) %><% if (p.unidad === "kg") { %> <small>el kilo</small><% } } else if (p.hay) { %><small>Precio a confirmar</small><% } %></span>
+          <% if (p.hay) { %><div data-control="<%= p.id %>"><%- include("partials/cantidad", { p, n: cantidades[p.id] }) %></div><% } else { %><em>Sin stock</em><% } %>
+        </div>
+      </article>
+      <% } %>
+    </div><% if (extras.length) { %><button type="button" class="sec mas" aria-label="Mostrar más de <%= c.nombre %>">Mostrar más (<%= extras.length %>)</button><% } %></section>
+    <% } %>
+  </div>
+  <p id="nada" hidden>No encontramos ese producto. Probá con otra palabra.</p>
+  <p class="nota">En los cortes por kilo el peso final puede variar un poco. El local te confirma el total.</p>
+</div>
+<div id="barra"><%- include("partials/barra") %></div>
+<%- include("partials/footer", { scripts: ["productos"] }) %>

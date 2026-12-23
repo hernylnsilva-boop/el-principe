@@ -1,0 +1,17 @@
+<%- include("_menu", { seccion: "Sucursales" }) %>
+<h1>Sucursales</h1>
+<% if (error) { %><p class="err" role="alert"><%= error %></p><% } %>
+<div class="lista">
+<% for (const s of sucursales) { const id = (c) => `${c}-${s.id}`; %>
+<form class="ped" action="/admin/sucursales/<%= s.id %>?_method=PUT" method="POST">
+  <h2><%= s.nombre %></h2>
+  <% for (const [c, t, x] of [["nombre", "Nombre", ""], ["direccion", "Dirección", ""], ["whatsapp", "WhatsApp que recibe los pedidos (549 + área + número)", 'inputmode="numeric"'], ["horario", "Horario", ""], ["vende", "Qué vende", ""], ["envio", "Costo de envío (vacío = a confirmar)", 'inputmode="numeric"'], ["radioKm", "Distancia máxima en km (vacío = sin límite)", 'inputmode="decimal"'], ["lat", "Latitud", 'inputmode="text"'], ["lng", "Longitud", 'inputmode="text"']]) { %>
+  <div class="campo"><label for="<%= id(c) %>"><%= t %></label><input id="<%= id(c) %>" name="<%= c %>" <%- x %> value="<%= s[c] ?? "" %>"></div>
+  <% } %>
+  <fieldset class="tildes"><legend>Categorías que NO vende</legend><% for (const c of categorias) { %><label><input type="checkbox" name="excluidas" value="<%= c.id %>"<%- s.excluidas.some((e) => e.id === c.id) ? " checked" : "" %>> <%= c.nombre %></label><% } %></fieldset>
+  <fieldset class="tildes"><label><input type="checkbox" name="activa" value="1"<%- s.activa ? " checked" : "" %>> Mostrar en la tienda</label></fieldset>
+  <button class="pri ancho">Guardar <%= s.nombre %></button>
+</form>
+<% } %>
+</div>
+<%- include("../partials/footer") %>

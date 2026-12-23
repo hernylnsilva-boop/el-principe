@@ -1,0 +1,1 @@
+<% const c = resumen.items.length; if (c) { %><a class="carrito" href="/pedido"><span>Ver pedido (<%= c %> <%= c === 1 ? "producto" : "productos" %>)</span><span><%= resumen.subtotal ? plata(resumen.subtotal) : "Precio a confirmar" %></span></a><% } %>

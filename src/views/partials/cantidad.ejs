@@ -1,0 +1,8 @@
+<% const m = n && n.monto; if (m) { const kg = kilos(p, m); %><div class="cant conMonto"><button type="button" data-id="<%= p.id %>" data-monto="0" aria-label="Quitar <%= p.nombre %>">×</button><output><%= plata(m) %><% if (kg) { %><small>aprox. <%= numero(kg) %> kg</small><% } %></output></div>
+<% } else if (n) { %><div class="cant"><button type="button" data-id="<%= p.id %>" data-sentido="-1" aria-label="Quitar <%= p.nombre %>">−</button><output><%= cantidad(p.unidad, n) %></output><button type="button" data-id="<%= p.id %>" data-sentido="1" aria-label="Sumar <%= p.nombre %>">+</button></div>
+<% } else { %><button type="button" class="pri add" data-id="<%= p.id %>" data-sentido="1" aria-label="Agregar <%= p.nombre %>">Agregar</button><% } %>
+<% if (p.porMonto) { %><button type="button" class="abrirMonto" aria-expanded="false" aria-label="<%= m ? "Cambiar el monto" : "Pedir por monto" %>: <%= p.nombre %>"><%= m ? "Cambiar monto" : "Pedir por monto" %></button>
+<form class="monto" data-id="<%= p.id %>" data-kilo="<%= kilos(p, p.precio) ? p.precio : "" %>" hidden novalidate>
+  <label>¿Cuánta plata querés comprar?<span><b>$</b><input inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="10" placeholder="15.000" value="<%= m ? numero(m) : "" %>"><button class="pri">Listo</button></span></label>
+  <p role="status"></p>
+</form><% } %>

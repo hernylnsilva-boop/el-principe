@@ -1,0 +1,15 @@
+<% for (const { producto: p, valor, importe: imp } of resumen.items) { %>
+<div class="item"><b><%= p.nombre %></b><span class="sub"><%= imp == null ? "A confirmar" : plata(imp) %></span><%- include("cantidad", { p, n: valor }) %></div>
+<% } %>
+<% const conEnvio = resumen.faltaPrecio || sucursal.envio == null; %>
+<div class="tot"><span>Subtotal</span><span><%= plata(resumen.subtotal) %></span></div>
+<div data-modo="envio">
+  <div class="tot"><span>Envío</span><span><%= sucursal.envio == null ? "A confirmar" : sucursal.envio ? plata(sucursal.envio) : "Sin cargo" %></span></div>
+  <div class="tot fin"><span>Total</span><span><%= total(resumen.subtotal + (sucursal.envio || 0), conEnvio) %></span></div>
+  <% if (conEnvio) { %><p class="nota">El local te confirma por WhatsApp lo que falta sumar.</p><% } %>
+</div>
+<div data-modo="retiro">
+  <div class="tot"><span>Retiro en <%= sucursal.direccion %></span><span>Sin cargo</span></div>
+  <div class="tot fin"><span>Total</span><span><%= total(resumen.subtotal, resumen.faltaPrecio) %></span></div>
+  <% if (resumen.faltaPrecio) { %><p class="nota">El local te confirma por WhatsApp lo que falta sumar.</p><% } %>
+</div>

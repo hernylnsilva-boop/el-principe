@@ -1,0 +1,65 @@
+<%- include("partials/head") %><%- include("partials/header") %>
+<% const err = (c) => errores[c] || "";
+   const attr = (c) => `id="${c}" name="${c}" aria-describedby="e-${c}"${errores[c] ? ' aria-invalid="true"' : ""}`;
+   const val = (c) => valores[c] || ""; %>
+<div class="cuerpo">
+  <h1>Tu pedido</h1>
+  <% if (!resumen.items.length) { %>
+  <p class="vacio">Todavía no agregaste nada. <a href="/productos">Ver productos</a></p>
+  <% } else { %>
+  <div class="dos">
+    <form id="form" action="/pedido" method="POST" novalidate>
+      <fieldset class="modo">
+        <legend>¿Cómo lo querés?</legend>
+        <label><input type="radio" name="modo" value="envio"<%- valores.modo !== "retiro" ? " checked" : "" %>><span>Envío a domicilio</span></label>
+        <label><input type="radio" name="modo" value="retiro"<%- valores.modo === "retiro" ? " checked" : "" %>><span>Retiro en el local</span></label>
+      </fieldset>
+
+      <% const preguntas = resumen.items.filter((i) => i.producto.pregunta); if (preguntas.length) { %>
+      <h2>Elegí para tus combos</h2>
+      <% for (const { producto: p } of preguntas) { const c = `aclaracion_${p.id}`; %>
+      <div class="campo" data-pregunta="<%= p.id %>"><label for="<%= c %>"><%= p.nombre %>: <%= p.pregunta %></label>
+        <input <%- attr(c) %> maxlength="200" value="<%= val(c) %>"><p class="err" id="e-<%= c %>"><%= err(c) %></p></div>
+      <% } } %>
+
+      <h2>Tus datos</h2>
+      <div class="par">
+        <div class="campo"><label for="nombre">Nombre</label><input <%- attr("nombre") %> maxlength="100" autocomplete="name" value="<%= val("nombre") %>"><p class="err" id="e-nombre"><%= err("nombre") %></p></div>
+        <div class="campo"><label for="tel">Teléfono</label><input <%- attr("tel") %> type="tel" maxlength="40" autocomplete="tel" value="<%= val("tel") %>"><p class="err" id="e-tel"><%= err("tel") %></p></div>
+      </div>
+
+      <div data-modo="envio">
+        <h2>¿Dónde lo llevamos?</h2>
+        <div class="campo"><label for="dir">Calle y número</label><input <%- attr("dir") %> maxlength="200" autocomplete="street-address" value="<%= val("dir") %>"><p class="err" id="e-dir"><%= err("dir") %></p></div>
+        <div class="par">
+          <div class="campo"><label for="loc">Barrio o localidad</label><input id="loc" name="loc" maxlength="100" autocomplete="address-level2" value="<%= val("loc") %>"></div>
+          <div class="campo"><label for="piso">Piso y depto <i>(opcional)</i></label><input id="piso" name="piso" maxlength="60" autocomplete="address-line2" value="<%= val("piso") %>"></div>
+        </div>
+        <div class="campo"><label for="ref">Indicaciones <i>(opcional)</i></label><input id="ref" name="ref" maxlength="200" placeholder="Portón negro, entre qué calles…" value="<%= val("ref") %>"></div>
+
+        <h3>Marcá el punto de entrega</h3>
+        <div class="ubic">
+          <button type="button" class="sec" id="btnGps">Usar mi ubicación actual</button>
+          <button type="button" class="sec" id="btnBuscar">Buscar mi dirección</button>
+        </div>
+        <p class="estado" id="estado" role="status">También podés tocar el mapa donde está tu casa.</p>
+        <div id="mapa" aria-label="Mapa para marcar el punto de entrega" data-lat="<%= sucursal.lat %>" data-lng="<%= sucursal.lng %>" data-radio="<%= sucursal.radioKm ?? "" %>" data-ciudad="<%= sucursal.ciudad %>" data-sucursal="<%= sucursal.nombre %>"></div>
+        <p class="err" id="e-mapa"><%= err("mapa") %></p>
+        <input type="hidden" id="lat" name="lat" value="<%= val("lat") %>"><input type="hidden" id="lng" name="lng" value="<%= val("lng") %>"><input type="hidden" id="sinMapa" name="sinMapa" value="">
+      </div>
+
+      <h2>Pago</h2>
+      <div class="campo"><label for="pago">¿Con qué pagás?</label><select id="pago" name="pago"><% for (const p of pagos) { %><option<%- valores.pago === p ? " selected" : "" %>><%= p %></option><% } %></select></div>
+      <div class="campo"><label for="notas">Aclaraciones <i>(opcional)</i></label><textarea id="notas" name="notas" rows="2" maxlength="500" placeholder="Cortado fino, sin grasa…"><%= val("notas") %></textarea></div>
+    </form>
+
+    <aside class="ticket">
+      <h2>Resumen</h2>
+      <div id="resumen"><%- include("partials/resumen") %></div>
+      <button class="pri" id="enviar" form="form">Confirmar pedido</button>
+      <p class="nota">Después lo mandás por WhatsApp con un toque.</p>
+    </aside>
+  </div>
+  <% } %>
+</div>
+<%- include("partials/footer", { scripts: resumen.items.length ? ["pedido"] : [] }) %>

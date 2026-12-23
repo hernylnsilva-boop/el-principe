@@ -1,0 +1,9 @@
+<%- include("partials/head") %><%- include("partials/header") %>
+<div class="cuerpo listo">
+  <h1>Falta un paso: mandalo por WhatsApp</h1>
+  <p>Tu pedido #<%= pedido.id %> para <%= pedido.sucursal.nombre %> ya está escrito. Tocá el botón y después enviar.</p>
+  <p class="totalListo"><%= total %></p>
+  <a class="pri grande" href="<%= link %>" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  <a class="volver" href="/productos">Hacer otro pedido</a>
+</div>
+<%- include("partials/footer") %>
